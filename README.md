@@ -2,8 +2,10 @@
 
 Zero-dependency JavaScript toolkit & browser utility for inspecting, validating, and generating Telegram **MTProto FakeTLS (`0xee` + SNI)** proxy secrets and `tg://proxy` / `t.me/proxy` links.
 
-- **Live Checker & FakeTLS SNI Decoder:** https://ladno-proxy.cloud/proverit-proxy-telegram/
-- **Live FakeTLS Key & Config Generator:** https://ladno-proxy.cloud/generator-mtproto-proxy/
+- **Live Checker, FakeTLS SNI Decoder & Local QR:** https://ladno-proxy.cloud/proverit-proxy-telegram/
+- **Live FakeTLS Key & Config Generator + QR:** https://ladno-proxy.cloud/generator-mtproto-proxy/
+- **Telegram Bot (forward any `tg://proxy` link to inspect):** https://t.me/ladno_proxybot
+- **Live Node Status:** https://ladno-proxy.cloud/status/
 - **Author:** [Max Brigadir (brigadirfound.ru)](https://brigadirfound.ru/)
 
 ## Features
