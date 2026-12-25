@@ -1,13 +1,20 @@
 {
   "name": "mtproto-faketls-tools",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
-  "description": "Zero-dependency Telegram MTProto FakeTLS (0xee + SNI) secret inspector and generator",
+  "description": "Zero-dependency Telegram MTProto FakeTLS (0xee + SNI) secret inspector, generator, and live FakeTLS HMAC latency prober",
   "main": "./src/mtproto.mjs",
+  "exports": {
+    ".": "./src/mtproto.mjs",
+    "./probe": "./src/probe.mjs"
+  },
+  "bin": {
+    "mtproto-probe": "./src/cli.mjs"
+  },
   "scripts": {
     "test": "node --test"
   },
-  "keywords": ["telegram", "mtproto", "faketls", "proxy", "sni"],
+  "keywords": ["telegram", "mtproto", "faketls", "proxy", "sni", "latency", "probe"],
   "author": "Max Brigadir <https://brigadirfound.ru>",
   "license": "MIT",
   "homepage": "https://ladno-proxy.cloud/proverit-proxy-telegram/"

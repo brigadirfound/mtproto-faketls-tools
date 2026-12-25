@@ -2,9 +2,9 @@
 
 [![Tests](https://github.com/brigadirfound/mtproto-faketls-tools/actions/workflows/test.yml/badge.svg)](https://github.com/brigadirfound/mtproto-faketls-tools/actions/workflows/test.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
 
-Zero-dependency JavaScript toolkit & browser utility for inspecting, validating, and generating Telegram **MTProto FakeTLS (`0xee` + SNI)** proxy secrets and `tg://proxy` / `t.me/proxy` links.
+Zero-dependency JavaScript toolkit for inspecting, generating, and **live-probing** Telegram **MTProto FakeTLS (`0xee` + SNI)** proxy secrets and `tg://proxy` / `t.me/proxy` links.
 
-- **Live Checker, FakeTLS SNI Decoder & Local QR:** https://ladno-proxy.cloud/proverit-proxy-telegram/
+- **Live Browser Checker, FakeTLS SNI Decoder & Local QR:** https://ladno-proxy.cloud/proverit-proxy-telegram/
 - **Live FakeTLS Key & Config Generator + QR:** https://ladno-proxy.cloud/generator-mtproto-proxy/
 - **Telegram Bot (forward any `tg://proxy` link to inspect):** https://t.me/ladno_proxybot?start=c_site_gh
 - **Live Node Status:** https://ladno-proxy.cloud/status/
@@ -12,31 +12,46 @@ Zero-dependency JavaScript toolkit & browser utility for inspecting, validating,
 
 ## Features
 
-- Parses both `tg://proxy?...` and `https://t.me/proxy?...` URLs.
-- Supports secrets encoded in **hex** and **base64url**.
-- Detects all three MTProto secret formats:
-  - `0xee` (**FakeTLS**): extracts and decodes the embedded ASCII SNI domain (e.g. `www.microsoft.com`).
-  - `0xdd` (**Random Padding**): 17-byte secret.
-  - Classic 16-byte (32 hex) secret.
-- Generates cryptographically secure `0xee` FakeTLS keys using Web Crypto (`crypto.getRandomValues`) / Node `crypto`, outputting hex, base64url, raw 16-byte secret, ready `tg://proxy` link, and `telemt.toml` snippet.
-- Works 100% locally in browser or Node.js 18+ with zero external dependencies.
+- **Offline Parser & Generator (`src/mtproto.mjs`):**
+  - Parses both `tg://proxy?...` and `https://t.me/proxy?...` URLs in **hex** and **base64url**.
+  - Detects `0xee` **FakeTLS** (decodes ASCII SNI domain), `0xdd` **Random Padding**, and classic 16-byte secrets.
+  - Generates cryptographically secure `0xee` FakeTLS keys via Web Crypto / Node `crypto`.
+- **Live Local FakeTLS Latency Prober & Batch Ranker (`src/probe.mjs` + `src/cli.mjs`):**
+  - Runs 100% locally from your own machine (zero SSRF risk, zero keys sent to third-party servers).
+  - Builds an authentic 517-byte **HMAC-SHA256-signed MTProto FakeTLS ClientHello** carrying the link's SNI domain and cryptographically verifies the server's **FakeTLS ServerHello HMAC**.
+  - Distinguishes `FAKETLS_VERIFIED` (exact secret accepted by MTProto server), `TLS_ONLY` (cover-domain fallback / wrong secret / HTTPS server), `TCP_ONLY` (`0xdd` / classic), and `DEAD`.
+  - Extracts links from messy Telegram channel dumps (`--file proxies.txt`), probes in parallel, and ranks working proxies fastest-first.
 
-## Quick Start (Node.js)
+## CLI Quick Start (Node.js 18+)
+
+```bash
+# Probe a single proxy link (measures TCP + FakeTLS ServerHello RTT + verifies secret HMAC)
+node src/cli.mjs "https://t.me/proxy?server=proxy.example.com&port=443&secret=ee..."
+
+# Extract & benchmark all proxy links from a Telegram channel export, print only live fastest-first
+node src/cli.mjs --file proxies.txt --concurrency 10 --timeout 3500 --alive-only
+
+# Machine-readable JSON output
+node src/cli.mjs --file proxies.txt --json
+
+# Generate a fresh 0xee FakeTLS key
+node src/cli.mjs --generate www.microsoft.com
+```
+
+## Programmatic API
 
 ```js
-import { generateFakeTlsSecret, inspectProxyUrl, inspectSecret } from './src/mtproto.mjs';
+import { generateFakeTlsSecret, inspectProxyUrl } from './src/mtproto.mjs';
+import { probeBatch, probeProxy } from './src/probe.mjs';
 
-// 1. Generate a fresh FakeTLS key for www.microsoft.com
 const generated = generateFakeTlsSecret('www.microsoft.com');
-console.log(generated.hex);       // ee<32-hex-secret><domain-hex>
-console.log(generated.base64url); // base64url representation
+const url = `https://t.me/proxy?server=proxy.example.com&port=443&secret=${generated.hex}`;
 
-// 2. Inspect any tg://proxy or t.me/proxy link
-const parsed = inspectProxyUrl(
-  `https://t.me/proxy?server=proxy.example.com&port=443&secret=${generated.hex}`
-);
-console.log(parsed);
+console.log(inspectProxyUrl(url));
 // { ok: true, server: 'proxy.example.com', port: 443, mode: 'faketls', sni: 'www.microsoft.com', ... }
+
+const result = await probeProxy(url, { timeoutMs: 3500 });
+// { ok: true, status: 'faketls_verified', tcpMs: 18, tlsMs: 41, sni: 'www.microsoft.com', ... }
 ```
 
 ## Run Tests
