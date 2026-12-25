@@ -1,10 +1,12 @@
 # mtproto-faketls-tools
 
+[![Tests](https://github.com/brigadirfound/mtproto-faketls-tools/actions/workflows/test.yml/badge.svg)](https://github.com/brigadirfound/mtproto-faketls-tools/actions/workflows/test.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
+
 Zero-dependency JavaScript toolkit & browser utility for inspecting, validating, and generating Telegram **MTProto FakeTLS (`0xee` + SNI)** proxy secrets and `tg://proxy` / `t.me/proxy` links.
 
 - **Live Checker, FakeTLS SNI Decoder & Local QR:** https://ladno-proxy.cloud/proverit-proxy-telegram/
 - **Live FakeTLS Key & Config Generator + QR:** https://ladno-proxy.cloud/generator-mtproto-proxy/
-- **Telegram Bot (forward any `tg://proxy` link to inspect):** https://t.me/ladno_proxybot
+- **Telegram Bot (forward any `tg://proxy` link to inspect):** https://t.me/ladno_proxybot?start=c_site_gh
 - **Live Node Status:** https://ladno-proxy.cloud/status/
 - **Author:** [Max Brigadir (brigadirfound.ru)](https://brigadirfound.ru/)
 
